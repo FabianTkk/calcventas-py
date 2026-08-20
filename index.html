@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<title>CalcVentas PY</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg:        #0a0a0f;
+    --surface:   #13131c;
+    --card:      #1a1a27;
+    --border:    #2a2a3f;
+    --accent:    #6c63ff;
+    --accent2:   #00d4aa;
+    --warn:      #ff6b35;
+    --text:      #e8e8f0;
+    --muted:     #7070a0;
+    --green:     #00c896;
+    --red:       #ff4d6d;
+    --r:         14px;
+    --r-sm:      8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0d0d1a 0%, #1a1040 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; }
+  .logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px; font-weight: 700;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .logo span { font-size: 11px; display: block; font-weight: 400; color: var(--muted); -webkit-text-fill-color: var(--muted); }
+  .rates-badge {
+    font-size: 10px; color: var(--accent2);
+    background: rgba(0,212,170,0.1); border: 1px solid rgba(0,212,170,0.2);
+    padding: 4px 8px; border-radius: 20px; cursor: pointer;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex; background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 1; min-width: 70px; padding: 10px 6px;
+    font-size: 11px; font-weight: 500; color: var(--muted);
+    text-align: center; cursor: pointer;
+    border-bottom: 2px solid transparent; transition: all .2s; white-space: nowrap;
+  }
+  .tab.active { color: var(--accent); border-color: var(--accent); background: rgba(108,99,255,0.06); }
+  .tab-icon { font-size: 15px; display: block; margin-bottom: 2px; }
+
+  /* PAGES */
+  .page { display: none; padding: 16px; }
+  .page.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 16px; margin-bottom: 12px;
+  }
+  .card-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .05em; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .card-title .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+  /* FORM */
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+  input, select, textarea {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-sm); color: var(--text);
+    font-family: 'Inter', sans-serif; font-size: 15px;
+    padding: 11px 14px; margin-bottom: 12px;
+    outline: none; transition: border-color .2s; -webkit-appearance: none;
+  }
+  textarea { resize: vertical; font-size: 13px; min-height: 70px; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  input[type=number]::-webkit-inner-spin-button { opacity: .4; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+  /* CURRENCY SELECTOR */
+  .currency-tabs {
+    display: flex; background: var(--surface); border-radius: var(--r-sm);
+    padding: 3px; margin-bottom: 12px; gap: 2px;
+  }
+  .currency-tab {
+    flex: 1; padding: 8px 4px; border-radius: 6px;
+    font-size: 12px; font-weight: 600; text-align: center;
+    cursor: pointer; color: var(--muted); transition: all .2s;
+  }
+  .currency-tab.active { background: var(--accent); color: #fff; }
+
+  /* BUTTONS */
+  .btn {
+    width: 100%; padding: 14px; border-radius: var(--r-sm);
+    font-size: 15px; font-weight: 600; cursor: pointer; border: none;
+    font-family: 'Inter', sans-serif; transition: all .15s; letter-spacing: .01em;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), #8b84ff); color: #fff; }
+  .btn-primary:active { transform: scale(.98); opacity: .9; }
+  .btn-secondary {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-size: 13px; padding: 10px;
+  }
+  .btn-danger { background: rgba(255,77,109,0.15); border: 1px solid rgba(255,77,109,0.3); color: var(--red); }
+  .btn-success { background: linear-gradient(135deg, var(--green), #00a87a); color: #fff; }
+  .btn-wa { background: linear-gradient(135deg, #25d366, #128c7e); color: #fff; font-size: 14px; padding: 12px; }
+  .btn-img { background: rgba(108,99,255,0.15); border: 1px solid rgba(108,99,255,0.3); color: var(--accent); font-size: 13px; padding: 10px; }
+  .btn-sm { font-size: 12px; padding: 8px 12px; width: auto; }
+
+  /* RESULT PANEL */
+  .result-panel {
+    background: linear-gradient(135deg, rgba(108,99,255,0.12), rgba(0,212,170,0.08));
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: var(--r); padding: 20px; margin-top: 16px;
+  }
+  .result-final {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 32px; font-weight: 700; color: var(--accent2);
+    text-align: center; margin: 8px 0 4px;
+  }
+  .result-final-label {
+    font-size: 11px; color: var(--muted); text-align: center;
+    margin-bottom: 16px; text-transform: uppercase; letter-spacing: .08em;
+  }
+  .breakdown { border-top: 1px solid var(--border); padding-top: 14px; }
+  .breakdown-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 0; font-size: 13px;
+  }
+  .breakdown-row .label { color: var(--muted); }
+  .breakdown-row .value { font-weight: 600; }
+  .breakdown-row.total {
+    border-top: 1px solid var(--border);
+    margin-top: 6px; padding-top: 10px; font-size: 14px;
+  }
+  .breakdown-row.total .label { color: var(--text); font-weight: 600; }
+  .breakdown-row.total .value { color: var(--green); font-size: 16px; }
+  .profit-badge {
+    display: inline-block;
+    background: rgba(0,200,150,0.15); border: 1px solid rgba(0,200,150,0.3);
+    color: var(--green); font-size: 11px; font-weight: 600;
+    padding: 3px 8px; border-radius: 20px; margin-left: 6px; vertical-align: middle;
+  }
+
+  /* RESULT ACTION BUTTONS */
+  .result-actions { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .result-actions .row2 { gap: 8px; }
+
+  /* COURIER LIST */
+  .courier-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-sm); padding: 12px 14px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer; transition: border-color .2s;
+  }
+  .courier-item.selected { border-color: var(--accent); background: rgba(108,99,255,0.07); }
+  .courier-item:active { opacity: .8; }
+  .courier-name { font-weight: 600; font-size: 14px; }
+  .courier-detail { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .courier-badge {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    background: rgba(108,99,255,0.12); padding: 4px 8px; border-radius: 6px;
+  }
+  .del-btn {
+    background: none; border: none; color: var(--red);
+    font-size: 18px; cursor: pointer; padding: 4px 8px; margin-left: 6px;
+  }
+
+  /* COMPARE TABLE */
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  .compare-table th {
+    background: var(--surface); color: var(--muted);
+    padding: 8px 10px; text-align: left; font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+  .compare-table td { padding: 9px 10px; border-bottom: 1px solid rgba(42,42,63,0.5); }
+  .compare-table tr.best td { background: rgba(0,200,150,0.07); }
+  .compare-table tr.best .compare-price { color: var(--green); font-weight: 700; }
+  .best-badge {
+    font-size: 10px; background: rgba(0,200,150,0.15);
+    border: 1px solid rgba(0,200,150,0.3); color: var(--green);
+    padding: 2px 6px; border-radius: 10px; margin-left: 4px;
+  }
+
+  /* ITEMS LIST */
+  .item-row {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-sm); padding: 10px 12px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .item-info { flex: 1; min-width: 0; }
+  .item-name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-detail { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .item-price { font-weight: 700; color: var(--accent2); font-size: 14px; white-space: nowrap; }
+
+  /* TEMPLATES */
+  .template-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-sm); padding: 12px 14px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .template-name { font-weight: 600; font-size: 13px; }
+  .template-detail { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .template-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+  /* HISTORY */
+  .history-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-sm); padding: 14px; margin-bottom: 8px; position: relative;
+  }
+  .history-item .h-name { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .history-item .h-price { font-size: 20px; font-weight: 700; color: var(--accent2); }
+  .history-item .h-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .history-item .h-del { position: absolute; top: 10px; right: 10px; background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer; }
+
+  /* SEARCH BAR */
+  .search-bar { position: relative; margin-bottom: 12px; }
+  .search-bar input { padding-left: 36px; margin-bottom: 0; }
+  .search-bar .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 15px; pointer-events: none; }
+
+  /* RATES PAGE */
+  .rate-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .rate-flag { font-size: 22px; }
+  .rate-info { flex: 1; }
+  .rate-info label { margin: 0 0 3px; }
+  .rate-info input { margin: 0; }
+  .rate-status {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .rate-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+  .rate-dot.ok { background: var(--green); }
+  .rate-dot.loading { background: var(--warn); animation: pulse .8s infinite; }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  /* CURRENCIES STRIP */
+  .currencies-strip { display: flex; gap: 8px; margin-bottom: 14px; }
+  .cur-chip {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-sm); padding: 8px 6px; text-align: center;
+  }
+  .cur-chip .cur-val { font-size: 13px; font-weight: 700; color: var(--accent2); }
+  .cur-chip .cur-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .empty .icon { font-size: 40px; margin-bottom: 10px; }
+  .empty p { font-size: 14px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    font-size: 13px; font-weight: 500; padding: 12px 20px;
+    border-radius: 30px; z-index: 999;
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+    white-space: nowrap; box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); z-index: 200;
+    align-items: flex-end; backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px 20px 0 0; padding: 20px;
+    width: 100%; max-height: 90vh; overflow-y: auto;
+  }
+  .modal-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 17px; font-weight: 700; margin-bottom: 16px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-close { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+
+  /* SWITCH */
+  .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; }
+  .switch {
+    width: 44px; height: 24px; background: var(--border);
+    border-radius: 12px; position: relative; cursor: pointer; transition: background .2s; flex-shrink: 0;
+  }
+  .switch.on { background: var(--accent); }
+  .switch::after {
+    content: ''; position: absolute; width: 18px; height: 18px;
+    background: #fff; border-radius: 50%; top: 3px; left: 3px; transition: left .2s;
+  }
+  .switch.on::after { left: 23px; }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+  .page-bottom-pad { height: 24px; }
+
+  /* INSTALL BANNER */
+  .install-banner {
+    display: none; background: rgba(108,99,255,0.12);
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: var(--r-sm); padding: 12px 14px; margin-bottom: 12px;
+    font-size: 13px; align-items: center; gap: 10px;
+  }
+  .install-banner.visible { display: flex; }
+  .install-banner .ib-text { flex: 1; color: var(--text); }
+  .install-banner .ib-btn {
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 8px; padding: 6px 12px; font-size: 12px;
+    font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .install-banner .ib-close { color: var(--muted); cursor: pointer; font-size: 16px; }
+
+  /* PRESUPUESTO MULTI-ITEM */
+  .budget-total-bar {
+    background: linear-gradient(135deg, rgba(0,212,170,0.12), rgba(108,99,255,0.08));
+    border: 1px solid rgba(0,212,170,0.25);
+    border-radius: var(--r-sm); padding: 14px; margin-top: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .budget-total-label { font-size: 12px; color: var(--muted); }
+  .budget-total-val { font-family: 'Space Grotesk',sans-serif; font-size: 22px; font-weight: 700; color: var(--accent2); }
+  .budget-total-usd { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- MODAL: Nuevo Courier -->
+<div class="modal-overlay" id="courierModal">
+  <div class="modal">
+    <div class="modal-title">📦 Nuevo Courier <button class="modal-close" onclick="closeModal('courierModal')">✕</button></div>
+    <label>Nombre del Courier</label>
+    <input type="text" id="cn_name" placeholder="Ej: Miami Box, Jet Cargo...">
+    <label>Precio por KG (USD)</label>
+    <input type="number" id="cn_pricePKg" placeholder="12.00" step="0.5" min="0">
+    <label>Cargo fijo / manejo (USD)</label>
+    <input type="number" id="cn_fixedFee" placeholder="0.00" step="0.5" min="0">
+    <label>Días de demora estimados</label>
+    <input type="number" id="cn_days" placeholder="7" min="1">
+    <button class="btn btn-primary" onclick="saveCourier()">💾 Guardar Courier</button>
+  </div>
+</div>
+
+<!-- MODAL: Guardar Plantilla -->
+<div class="modal-overlay" id="templateModal">
+  <div class="modal">
+    <div class="modal-title">⭐ Guardar Plantilla <button class="modal-close" onclick="closeModal('templateModal')">✕</button></div>
+    <label>Nombre de la plantilla</label>
+    <input type="text" id="tpl_name" placeholder="Ej: iPhone 16 Pro, AirPods...">
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Se guardarán: producto, peso, courier, impuesto, gastos extra y margen actual.</p>
+    <button class="btn btn-primary" onclick="saveTemplate()">💾 Guardar</button>
+  </div>
+</div>
+
+<!-- MODAL: Nota al cliente -->
+<div class="modal-overlay" id="noteModal">
+  <div class="modal">
+    <div class="modal-title">📝 Nota para el cliente <button class="modal-close" onclick="closeModal('noteModal')">✕</button></div>
+    <label>Texto de la nota (aparece al compartir)</label>
+    <textarea id="clientNote" placeholder="Ej: Precio válido por 48hs. No incluye forro. Entrega a coordinar..."></textarea>
+    <button class="btn btn-primary" onclick="saveNote()">✅ Guardar nota</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-top">
+    <div class="logo">CalcVentas PY <span>Calculadora de Importación</span></div>
+    <div class="rates-badge" onclick="goTab('rates')">💱 Tasas</div>
+  </div>
+</header>
+
+<!-- INSTALL BANNER -->
+<div class="install-banner" id="installBanner">
+  <span>📲</span>
+  <span class="ib-text">Instalá la app en tu celu para acceso rápido</span>
+  <button class="ib-btn" onclick="installPWA()">Instalar</button>
+  <span class="ib-close" onclick="dismissInstall()">✕</span>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="goTab('calc')"><span class="tab-icon">🧮</span>Calcular</div>
+  <div class="tab" onclick="goTab('budget')"><span class="tab-icon">🛒</span>Presupuesto</div>
+  <div class="tab" onclick="goTab('compare')"><span class="tab-icon">⚖️</span>Comparar</div>
+  <div class="tab" onclick="goTab('templates')"><span class="tab-icon">⭐</span>Plantillas</div>
+  <div class="tab" onclick="goTab('history')"><span class="tab-icon">📋</span>Historial</div>
+  <div class="tab" onclick="goTab('rates')"><span class="tab-icon">💱</span>Tasas</div>
+</div>
+
+<!-- ===== PAGE: CALCULAR ===== -->
+<div class="page active" id="page-calc">
+
+  <!-- Tasas strip -->
+  <div class="card" style="padding:12px 16px; margin-bottom:12px;">
+    <div class="currencies-strip">
+      <div class="cur-chip"><div class="cur-val" id="strip-USD">Gs 0</div><div class="cur-lbl">1 USD</div></div>
+      <div class="cur-chip"><div class="cur-val" id="strip-EUR">Gs 0</div><div class="cur-lbl">1 EUR</div></div>
+      <div class="cur-chip"><div class="cur-val" id="strip-PYG">$ 0</div><div class="cur-lbl">1000 Gs</div></div>
+    </div>
+  </div>
+
+  <!-- Moneda de entrada -->
+  <div class="card">
+    <div class="card-title"><div class="dot" style="background:var(--accent)"></div> Moneda de compra</div>
+    <div class="currency-tabs">
+      <div class="currency-tab active" id="cur-USD" onclick="selectCurrency('USD')">🇺🇸 USD</div>
+      <div class="currency-tab" id="cur-EUR" onclick="selectCurrency('EUR')">🇪🇺 EUR</div>
+      <div class="currency-tab" id="cur-PYG" onclick="selectCurrency('PYG')">🇵🇾 Gs</div>
+    </div>
+  </div>
+
+  <!-- Producto -->
+  <div class="card">
+    <div class="card-title"><div class="dot" style="background:var(--accent2)"></div> Producto</div>
+    <label>Nombre del Producto</label>
+    <input type="text" id="productName" placeholder="Ej: iPhone 16 Pro 256GB">
+    <div class="row2">
+      <div>
+        <label id="priceLabel">Precio de Compra (USD)</label>
+        <input type="number" id="productPrice" placeholder="0.00" step="10" min="0" oninput="calculate()">
+      </div>
+      <div>
+        <label>Peso (kg)</label>
+        <input type="number" id="productWeight" placeholder="0.5" step="0.1" min="0" oninput="calculate()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Courier -->
+  <div class="card">
+    <div class="card-title"><div class="dot" style="background:var(--warn)"></div> Courier</div>
+    <select id="courierSelect" onchange="calculate()">
+      <option value="">-- Seleccionar Courier --</option>
+    </select>
+    <div id="courierInfo" style="display:none" class="breakdown-row">
+      <span class="label">Tarifa activa:</span>
+      <span class="value" id="courierInfoText" style="color:var(--accent)"></span>
+    </div>
+  </div>
+
+  <!-- Costos adicionales -->
+  <div class="card">
+    <div class="card-title"><div class="dot" style="background:var(--red)"></div> Costos Adicionales</div>
+    <div class="row2">
+      <div>
+        <label>Impuesto/Aduana (%)</label>
+        <input type="number" id="taxRate" placeholder="0" min="0" max="100" step="1" oninput="calculate()">
+      </div>
+      <div>
+        <label>Gastos extra (USD)</label>
+        <input type="number" id="extraCosts" placeholder="0.00" step="1" min="0" oninput="calculate()">
+      </div>
+    </div>
+    <div class="switch-row">
+      <label style="margin:0;font-size:13px;">Incluir IVA Paraguay (10%)</label>
+      <div class="switch" id="ivaSwitch" onclick="toggleSwitch('ivaSwitch'); calculate()"></div>
+    </div>
+  </div>
+
+  <!-- Ganancia -->
+  <div class="card">
+    <div class="card-title"><div class="dot" style="background:var(--green)"></div> Ganancia</div>
+    <div class="row3">
+      <button class="btn btn-secondary" onclick="setMargin(10)">+10%</button>
+      <button class="btn btn-secondary" onclick="setMargin(15)">+15%</button>
+      <button class="btn btn-secondary" onclick="setMargin(20)">+20%</button>
+    </div>
+    <label style="margin-top:8px;">% de Ganancia personalizado</label>
+    <input type="number" id="profitMargin" placeholder="15" min="0" max="200" step="1" oninput="calculate()">
+  </div>
+
+  <button class="btn btn-primary" onclick="calculate(); scrollToResult()">⚡ Calcular Precio Final</button>
+
+  <!-- RESULTADO -->
+  <div class="result-panel" id="resultPanel" style="display:none">
+    <div style="font-size:12px;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.08em;">Precio de Venta Sugerido</div>
+    <div class="result-final" id="resFinalGs"></div>
+    <div class="result-final-label">Guaraníes</div>
+    <div style="text-align:center;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:14px;">
+      <span id="resFinalUSD" style="color:var(--text);margin-right:12px;"></span>
+      <span id="resFinalEUR" style="color:var(--muted);font-size:12px;"></span>
+    </div>
+    <div class="breakdown" id="breakdown"></div>
+    <div class="result-actions">
+      <div class="row2">
+        <button class="btn btn-success" onclick="saveToHistory()">💾 Guardar</button>
+        <button class="btn btn-secondary" onclick="addToBudget()">🛒 Al presupuesto</button>
+      </div>
+      <button class="btn btn-wa" onclick="shareWhatsApp()">📲 Compartir por WhatsApp</button>
+      <div class="row2">
+        <button class="btn btn-img" onclick="shareResult()">📤 Copiar texto</button>
+        <button class="btn btn-img" onclick="openModal('noteModal')">📝 Nota cliente</button>
+      </div>
+      <button class="btn btn-secondary" onclick="openModal('templateModal')">⭐ Guardar como plantilla</button>
+    </div>
+  </div>
+  <div class="page-bottom-pad"></div>
+</div>
+
+<!-- ===== PAGE: PRESUPUESTO ===== -->
+<div class="page" id="page-budget">
+  <div class="card">
+    <div class="card-title"><div class="dot" style="background:var(--accent2)"></div> Presupuesto multi-artículo</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Calculá productos individuales en la pestaña "Calcular" y agregálos aquí con el botón 🛒.</p>
+    <div id="budgetList"></div>
+    <div class="budget-total-bar" id="budgetTotalBar" style="display:none">
+      <div>
+        <div class="budget-total-label">Total del presupuesto</div>
+        <div class="budget-total-usd" id="budgetTotalUSD"></div>
+      </div>
+      <div class="budget-total-val" id="budgetTotalGs"></div>
+    </div>
+  </div>
+  <div id="budgetActions" style="display:none">
+    <div class="row2" style="gap:8px; margin-bottom:8px;">
+      <button class="btn btn-wa" onclick="shareBudgetWhatsApp()">📲 Enviar por WhatsApp</button>
+      <button class="btn btn-danger" onclick="clearBudget()">🗑 Limpiar</button>
+    </div>
+  </div>
+  <div class="page-bottom-pad"></div>
+</div>
+
+<!-- ===== PAGE: COMPARAR COURIERS ===== -->
+<div class="page" id="page-compare">
+  <div class="card">
+    <div class="card-title"><div class="dot" style="background:var(--warn)"></div> Comparar Couriers</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Ingresá el producto y el sistema compara todos tus couriers automáticamente.</p>
+    <div class="row2">
+      <div>
+        <label id="cmpPriceLabel">Precio compra (USD)</label>
+        <input type="number" id="cmpPrice" placeholder="0.00" step="10" min="0" oninput="runCompare()">
+      </div>
+      <div>
+        <label>Peso (kg)</label>
+        <input type="number" id="cmpWeight" placeholder="0.5" step="0.1" min="0" oninput="runCompare()">
+      </div>
+    </div>
+    <div class="row2">
+      <div>
+        <label>Margen ganancia (%)</label>
+        <input type="number" id="cmpMargin" placeholder="15" min="0" step="1" oninput="runCompare()">
+      </div>
+      <div>
+        <label>Aduana (%)</label>
+        <input type="number" id="cmpTax" placeholder="0" min="0" step="1" oninput="runCompare()">
+      </div>
+    </div>
+  </div>
+  <div class="card" id="compareResult" style="display:none">
+    <div class="card-title"><div class="dot" style="background:var(--green)"></div> Resultado comparativo</div>
+    <div style="overflow-x:auto">
+      <table class="compare-table" id="compareTable"></table>
+    </div>
+  </div>
+  <div class="page-bottom-pad"></div>
+</div>
+
+<!-- ===== PAGE: PLANTILLAS ===== -->
+<div class="page" id="page-templates">
+  <div class="card">
+    <div class="card-title"><div class="dot" style="background:var(--accent)"></div> Mis Plantillas</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Guardá configuraciones de productos frecuentes para cargarlas con un tap.</p>
+    <div id="templateList"></div>
+  </div>
+  <!-- Couriers también acá -->
+  <div class="card">
+    <div class="card-title"><div class="dot" style="background:var(--warn)"></div> Mis Couriers</div>
+    <div id="courierList"></div>
+    <button class="btn btn-primary" onclick="openModal('courierModal')">+ Agregar Courier</button>
+  </div>
+  <div class="page-bottom-pad"></div>
+</div>
+
+<!-- ===== PAGE: HISTORIAL ===== -->
+<div class="page" id="page-history">
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="historySearch" placeholder="Buscar por nombre de producto..." oninput="renderHistory()">
+  </div>
+  <div id="historyList"></div>
+  <div class="page-bottom-pad"></div>
+</div>
+
+<!-- ===== PAGE: TASAS ===== -->
+<div class="page" id="page-rates">
+  <div class="card">
+    <div class="card-title"><div class="dot"></div> Tasas de Cambio</div>
+    <div class="rate-status">
+      <div class="rate-dot" id="rateDot"></div>
+      <span id="rateStatus">Sin actualizar</span>
+      <button class="btn btn-secondary btn-sm" onclick="fetchRates()" style="margin-left:auto">🔄 Actualizar</button>
+    </div>
+    <div class="rate-row">
+      <div class="rate-flag">🇺🇸</div>
+      <div class="rate-info">
+        <label>1 USD = ? Guaraníes</label>
+        <input type="number" id="rate_USD_PYG" placeholder="7800" step="10" oninput="saveRates(); updateRatesStrip()">
+      </div>
+    </div>
+    <div class="rate-row">
+      <div class="rate-flag">🇪🇺</div>
+      <div class="rate-info">
+        <label>1 EUR = ? Guaraníes</label>
+        <input type="number" id="rate_EUR_PYG" placeholder="8400" step="10" oninput="saveRates(); updateRatesStrip()">
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="card-title" style="margin-bottom:10px;"><div class="dot" style="background:var(--accent2)"></div> Conversión rápida</div>
+    <div class="row2">
+      <div>
+        <label>Monto a convertir</label>
+        <input type="number" id="convAmount" placeholder="1000" oninput="quickConvert()">
+      </div>
+      <div>
+        <label>De moneda</label>
+        <select id="convFrom" onchange="quickConvert()">
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="PYG">PYG (miles Gs)</option>
+        </select>
+      </div>
+    </div>
+    <div id="convResult" style="font-size:14px;color:var(--accent2);font-weight:600;padding:8px 0;"></div>
+  </div>
+  <div class="page-bottom-pad"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let state = {
+  selectedCurrency: 'USD',
+  ivaEnabled: false,
+  rates: { USD_PYG: 7800, EUR_PYG: 8400 },
+  couriers: [],
+  history: [],
+  templates: [],
+  budget: [],
+  clientNote: '',
+  lastResult: null,
+  ratesLastUpdate: null
+};
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+function init() {
+  const saved = localStorage.getItem('calcventas_state_v2');
+  if (saved) {
+    try {
+      const s = JSON.parse(saved);
+      state.rates          = s.rates          || state.rates;
+      state.couriers       = s.couriers       || state.couriers;
+      state.history        = s.history        || state.history;
+      state.templates      = s.templates      || state.templates;
+      state.budget         = s.budget         || state.budget;
+      state.clientNote     = s.clientNote     || '';
+      state.ratesLastUpdate= s.ratesLastUpdate|| null;
+    } catch(e){}
+  }
+  if (!state.couriers.length) {
+    state.couriers = [
+      { id: 1, name: 'Miami Box',   pricePKg: 12, fixedFee: 0,  days: 10 },
+      { id: 2, name: 'Jet Cargo',   pricePKg: 15, fixedFee: 5,  days: 7  },
+      { id: 3, name: 'DHL Express', pricePKg: 22, fixedFee: 10, days: 3  }
+    ];
+  }
+  loadRatesInputs();
+  updateRatesStrip();
+  renderCourierSelect();
+  renderCourierList();
+  renderHistory();
+  renderTemplateList();
+  renderBudget();
+  document.getElementById('profitMargin').value = '15';
+  document.getElementById('cmpMargin').value = '15';
+
+  // Auto-fetch rates if older than 1 hour or never fetched
+  const oneHour = 60*60*1000;
+  if (!state.ratesLastUpdate || (Date.now() - state.ratesLastUpdate) > oneHour) {
+    fetchRates();
+  } else {
+    setRateStatus('ok', 'Actualizado ' + timeSince(state.ratesLastUpdate));
+  }
+
+  initPWA();
+}
+
+function save() {
+  localStorage.setItem('calcventas_state_v2', JSON.stringify({
+    rates: state.rates, couriers: state.couriers,
+    history: state.history, templates: state.templates,
+    budget: state.budget, clientNote: state.clientNote,
+    ratesLastUpdate: state.ratesLastUpdate
+  }));
+}
+
+// ══════════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════════
+function goTab(id) {
+  const pages = ['calc','budget','compare','templates','history','rates'];
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', pages[i] === id));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if (id === 'history')   renderHistory();
+  if (id === 'templates') { renderCourierList(); renderTemplateList(); }
+  if (id === 'budget')    renderBudget();
+}
+
+// ══════════════════════════════════════════════
+//  RATES — AUTO FETCH
+// ══════════════════════════════════════════════
+async function fetchRates() {
+  setRateStatus('loading', 'Actualizando...');
+  try {
+    // frankfurter.app — open API, no key needed, CORS ok
+    const res = await fetch('https://api.frankfurter.app/latest?from=USD&to=PYG,EUR');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const usdPyg = data.rates.PYG;
+    const eurUsd = data.rates.EUR; // EUR per 1 USD
+    // Convert: 1 EUR = ? PYG → 1 EUR = (1/eurUsd) * usdPyg
+    const eurPyg = usdPyg / eurUsd;
+    state.rates.USD_PYG = Math.round(usdPyg);
+    state.rates.EUR_PYG = Math.round(eurPyg);
+    state.ratesLastUpdate = Date.now();
+    save();
+    loadRatesInputs();
+    updateRatesStrip();
+    calculate();
+    setRateStatus('ok', 'Actualizado ahora ✓');
+    showToast('💱 Tasas actualizadas automáticamente');
+  } catch(e) {
+    setRateStatus('error', 'Sin conexión — usando manual');
+    showToast('⚠️ No se pudo conectar. Tasas manuales activas.');
+  }
+}
+
+function setRateStatus(type, msg) {
+  const dot = document.getElementById('rateDot');
+  const lbl = document.getElementById('rateStatus');
+  dot.className = 'rate-dot' + (type === 'ok' ? ' ok' : type === 'loading' ? ' loading' : '');
+  lbl.textContent = msg;
+}
+
+function timeSince(ts) {
+  const mins = Math.round((Date.now() - ts) / 60000);
+  if (mins < 2)  return 'hace un momento';
+  if (mins < 60) return 'hace ' + mins + ' min';
+  return 'hace ' + Math.round(mins/60) + ' h';
+}
+
+function loadRatesInputs() {
+  document.getElementById('rate_USD_PYG').value = state.rates.USD_PYG;
+  document.getElementById('rate_EUR_PYG').value = state.rates.EUR_PYG;
+}
+
+function saveRates() {
+  const u = parseFloat(document.getElementById('rate_USD_PYG').value);
+  const e = parseFloat(document.getElementById('rate_EUR_PYG').value);
+  if (u > 0) state.rates.USD_PYG = u;
+  if (e > 0) state.rates.EUR_PYG = e;
+  save(); calculate();
+}
+
+function updateRatesStrip() {
+  const u = state.rates.USD_PYG, e = state.rates.EUR_PYG;
+  document.getElementById('strip-USD').textContent = 'Gs '+fmt(u);
+  document.getElementById('strip-EUR').textContent = 'Gs '+fmt(e);
+  document.getElementById('strip-PYG').textContent = '$ '+fmtDec(1000/u);
+}
+
+function quickConvert() {
+  const amt  = parseFloat(document.getElementById('convAmount').value) || 0;
+  const from = document.getElementById('convFrom').value;
+  const u = state.rates.USD_PYG, e = state.rates.EUR_PYG;
+  let html = '';
+  if (from === 'USD') {
+    html = `${fmtDec(amt)} USD = <strong>Gs ${fmt(amt*u)}</strong> &nbsp;|&nbsp; <strong>€ ${fmtDec(amt*u/e)}</strong>`;
+  } else if (from === 'EUR') {
+    html = `${fmtDec(amt)} EUR = <strong>Gs ${fmt(amt*e)}</strong> &nbsp;|&nbsp; <strong>$ ${fmtDec(amt*e/u)}</strong>`;
+  } else {
+    const gs = amt * 1000;
+    html = `${fmt(gs)} Gs = <strong>$ ${fmtDec(gs/u)}</strong> &nbsp;|&nbsp; <strong>€ ${fmtDec(gs/e)}</strong>`;
+  }
+  document.getElementById('convResult').innerHTML = html;
+}
+
+// ══════════════════════════════════════════════
+//  CURRENCY
+// ══════════════════════════════════════════════
+function selectCurrency(cur) {
+  state.selectedCurrency = cur;
+  document.querySelectorAll('.currency-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('cur-'+cur).classList.add('active');
+  const labels = { USD:'USD', EUR:'EUR', PYG:'Guaraníes' };
+  document.getElementById('priceLabel').textContent = 'Precio de Compra ('+labels[cur]+')';
+  document.getElementById('cmpPriceLabel').textContent = 'Precio compra ('+labels[cur]+')';
+  calculate();
+}
+
+function priceToUSD(price) {
+  if (state.selectedCurrency === 'USD') return price;
+  if (state.selectedCurrency === 'EUR') return price * state.rates.EUR_PYG / state.rates.USD_PYG;
+  if (state.selectedCurrency === 'PYG') return price / state.rates.USD_PYG;
+  return price;
+}
+
+// ══════════════════════════════════════════════
+//  CALCULATE
+// ══════════════════════════════════════════════
+function calcCore(priceRaw, weight, taxRate, extraCosts, margin, courierId, ivaEnabled) {
+  const priceUSD   = priceToUSD(priceRaw);
+  const courier    = state.couriers.find(c => c.id == courierId);
+  const courierCost= courier ? (courier.pricePKg * weight + courier.fixedFee) : 0;
+  const subtotal   = priceUSD + courierCost + extraCosts;
+  const taxAmt     = subtotal * (taxRate / 100);
+  const baseCost   = subtotal + taxAmt;
+  const saleUSD    = baseCost / (1 - margin / 100);
+  const profitUSD  = saleUSD - baseCost;
+  const ivaUSD     = ivaEnabled ? saleUSD * 0.10 : 0;
+  const totalUSD   = saleUSD + ivaUSD;
+  const totalGs    = totalUSD * state.rates.USD_PYG;
+  const totalEUR   = totalUSD * state.rates.USD_PYG / state.rates.EUR_PYG;
+  return { priceUSD, courier, courierCost, taxAmt, baseCost, profitUSD, ivaUSD, totalUSD, totalGs, totalEUR };
+}
+
+function calculate() {
+  const priceRaw   = parseFloat(document.getElementById('productPrice').value)  || 0;
+  const weight     = parseFloat(document.getElementById('productWeight').value)  || 0;
+  const taxRate    = parseFloat(document.getElementById('taxRate').value)        || 0;
+  const extraCosts = parseFloat(document.getElementById('extraCosts').value)     || 0;
+  const margin     = parseFloat(document.getElementById('profitMargin').value)   || 0;
+  const courierId  = document.getElementById('courierSelect').value;
+
+  if (!priceRaw) return;
+
+  const r = calcCore(priceRaw, weight, taxRate, extraCosts, margin, courierId, state.ivaEnabled);
+
+  if (r.courier) {
+    document.getElementById('courierInfo').style.display = 'flex';
+    document.getElementById('courierInfoText').textContent = `$${r.courier.pricePKg}/kg · Fijo: $${r.courier.fixedFee}`;
+  } else {
+    document.getElementById('courierInfo').style.display = 'none';
+  }
+
+  const panel = document.getElementById('resultPanel');
+  panel.style.display = 'block';
+  document.getElementById('resFinalGs').textContent  = 'Gs ' + fmt(r.totalGs);
+  document.getElementById('resFinalUSD').textContent = '$ '  + fmtDec(r.totalUSD);
+  document.getElementById('resFinalEUR').textContent = '≈ € '+ fmtDec(r.totalEUR);
+
+  document.getElementById('breakdown').innerHTML = `
+    <div class="breakdown-row"><span class="label">💰 Costo producto</span><span class="value">$ ${fmtDec(r.priceUSD)}</span></div>
+    ${r.courier ? `<div class="breakdown-row"><span class="label">📦 Flete courier (${weight}kg)</span><span class="value">$ ${fmtDec(r.courierCost)}</span></div>` : ''}
+    ${extraCosts > 0 ? `<div class="breakdown-row"><span class="label">📎 Gastos extra</span><span class="value">$ ${fmtDec(extraCosts)}</span></div>` : ''}
+    ${taxRate > 0 ? `<div class="breakdown-row"><span class="label">🏛 Impuesto/Aduana (${taxRate}%)</span><span class="value">$ ${fmtDec(r.taxAmt)}</span></div>` : ''}
+    <div class="breakdown-row"><span class="label">💵 Costo base total</span><span class="value">$ ${fmtDec(r.baseCost)}</span></div>
+    <div class="breakdown-row"><span class="label">📈 Ganancia (${margin}%)</span><span class="value" style="color:var(--green)">$ ${fmtDec(r.profitUSD)}</span></div>
+    ${state.ivaEnabled ? `<div class="breakdown-row"><span class="label">🧾 IVA Paraguay (10%)</span><span class="value">$ ${fmtDec(r.ivaUSD)}</span></div>` : ''}
+    <div class="breakdown-row total">
+      <span class="label">Precio Final Venta <span class="profit-badge">+${margin}%</span></span>
+      <span class="value">Gs ${fmt(r.totalGs)}</span>
+    </div>
+    <div class="breakdown-row" style="padding-top:4px;">
+      <span class="label" style="font-size:12px;">Equivalencia</span>
+      <span class="value" style="font-size:12px;color:var(--muted)">$ ${fmtDec(r.totalUSD)} · € ${fmtDec(r.totalEUR)}</span>
+    </div>
+  `;
+
+  state.lastResult = {
+    productName: document.getElementById('productName').value || 'Producto',
+    priceRaw, weight, taxRate, extraCosts, margin,
+    courierId, ivaEnabled: state.ivaEnabled,
+    ...r,
+    courierName: r.courier ? r.courier.name : 'Sin courier',
+    date: new Date().toLocaleString('es-PY')
+  };
+}
+
+function scrollToResult() {
+  setTimeout(() => document.getElementById('resultPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+
+// ══════════════════════════════════════════════
+//  COMPARE COURIERS
+// ══════════════════════════════════════════════
+function runCompare() {
+  const priceRaw   = parseFloat(document.getElementById('cmpPrice').value)  || 0;
+  const weight     = parseFloat(document.getElementById('cmpWeight').value)  || 0;
+  const margin     = parseFloat(document.getElementById('cmpMargin').value)  || 15;
+  const taxRate    = parseFloat(document.getElementById('cmpTax').value)     || 0;
+
+  if (!priceRaw || !state.couriers.length) return;
+
+  const results = state.couriers.map(c => {
+    const r = calcCore(priceRaw, weight, taxRate, 0, margin, c.id, false);
+    return { courier: c, ...r };
+  }).sort((a,b) => a.totalGs - b.totalGs);
+
+  const minGs = results[0].totalGs;
+  document.getElementById('compareResult').style.display = 'block';
+  document.getElementById('compareTable').innerHTML = `
+    <thead>
+      <tr>
+        <th>Courier</th>
+        <th>Flete</th>
+        <th>Precio final Gs</th>
+        <th>USD</th>
+        <th>Días</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${results.map(r => `
+        <tr class="${r.totalGs === minGs ? 'best' : ''}">
+          <td>${r.courier.name}${r.totalGs === minGs ? '<span class="best-badge">mejor</span>' : ''}</td>
+          <td>$${fmtDec(r.courierCost)}</td>
+          <td class="compare-price">Gs ${fmt(r.totalGs)}</td>
+          <td>$${fmtDec(r.totalUSD)}</td>
+          <td>${r.courier.days}d</td>
+        </tr>
+      `).join('')}
+    </tbody>
+  `;
+}
+
+// ══════════════════════════════════════════════
+//  BUDGET (multi-item)
+// ══════════════════════════════════════════════
+function addToBudget() {
+  if (!state.lastResult) return;
+  const r = state.lastResult;
+  state.budget.push({
+    id: Date.now(),
+    name: r.productName,
+    totalGs: r.totalGs,
+    totalUSD: r.totalUSD,
+    margin: r.margin,
+    courierName: r.courierName
+  });
+  save();
+  renderBudget();
+  showToast('🛒 Agregado al presupuesto');
+}
+
+function removeBudgetItem(id) {
+  state.budget = state.budget.filter(b => b.id != id);
+  save(); renderBudget();
+}
+
+function clearBudget() {
+  state.budget = []; save(); renderBudget();
+  showToast('🗑 Presupuesto limpiado');
+}
+
+function renderBudget() {
+  const el = document.getElementById('budgetList');
+  const actions = document.getElementById('budgetActions');
+  const totalBar = document.getElementById('budgetTotalBar');
+
+  if (!state.budget.length) {
+    el.innerHTML = '<div class="empty"><div class="icon">🛒</div><p>Calculá productos y presioná "Al presupuesto".</p></div>';
+    actions.style.display = 'none';
+    totalBar.style.display = 'none';
+    return;
+  }
+
+  el.innerHTML = state.budget.map(b => `
+    <div class="item-row">
+      <div class="item-info">
+        <div class="item-name">${b.name}</div>
+        <div class="item-detail">${b.courierName} · +${b.margin}% ganancia</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div>
+          <div class="item-price">Gs ${fmt(b.totalGs)}</div>
+          <div style="font-size:10px;color:var(--muted);text-align:right">$${fmtDec(b.totalUSD)}</div>
+        </div>
+        <button class="del-btn" onclick="removeBudgetItem(${b.id})">✕</button>
+      </div>
+    </div>
+  `).join('');
+
+  const totalGs  = state.budget.reduce((s,b) => s + b.totalGs,  0);
+  const totalUSD = state.budget.reduce((s,b) => s + b.totalUSD, 0);
+  document.getElementById('budgetTotalGs').textContent  = 'Gs ' + fmt(totalGs);
+  document.getElementById('budgetTotalUSD').textContent = '$ ' + fmtDec(totalUSD);
+  totalBar.style.display = 'flex';
+  actions.style.display = 'block';
+}
+
+function shareBudgetWhatsApp() {
+  if (!state.budget.length) return;
+  const totalGs  = state.budget.reduce((s,b) => s + b.totalGs,  0);
+  const totalUSD = state.budget.reduce((s,b) => s + b.totalUSD, 0);
+  let lines = '📋 *Presupuesto CalcVentas PY*\n\n';
+  state.budget.forEach((b,i) => {
+    lines += `${i+1}. ${b.name}\n   Gs ${fmt(b.totalGs)} ($${fmtDec(b.totalUSD)})\n`;
+  });
+  lines += `\n💰 *TOTAL: Gs ${fmt(totalGs)}* ($${fmtDec(totalUSD)})`;
+  if (state.clientNote) lines += `\n\n📝 ${state.clientNote}`;
+  lines += '\n\n_CalcVentas PY_';
+  window.open('https://wa.me/?text=' + encodeURIComponent(lines), '_blank');
+}
+
+// ══════════════════════════════════════════════
+//  TEMPLATES
+// ══════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function saveTemplate() {
+  const name = document.getElementById('tpl_name').value.trim();
+  if (!name) { showToast('⚠️ Ingresá un nombre'); return; }
+  if (!state.lastResult) { showToast('⚠️ Primero calculá un producto'); return; }
+  const r = state.lastResult;
+  state.templates.push({
+    id: Date.now(), name,
+    productName: r.productName,
+    priceRaw: r.priceRaw,
+    weight: r.weight,
+    taxRate: r.taxRate,
+    extraCosts: r.extraCosts,
+    margin: r.margin,
+    courierId: r.courierId,
+    ivaEnabled: r.ivaEnabled
+  });
+  save(); renderTemplateList();
+  closeModal('templateModal');
+  document.getElementById('tpl_name').value = '';
+  showToast('⭐ Plantilla guardada');
+}
+
+function loadTemplate(id) {
+  const t = state.templates.find(t => t.id == id);
+  if (!t) return;
+  document.getElementById('productName').value  = t.productName || '';
+  document.getElementById('productPrice').value = t.priceRaw   || '';
+  document.getElementById('productWeight').value= t.weight     || '';
+  document.getElementById('taxRate').value      = t.taxRate    || 0;
+  document.getElementById('extraCosts').value   = t.extraCosts || 0;
+  document.getElementById('profitMargin').value = t.margin     || 15;
+  document.getElementById('courierSelect').value= t.courierId  || '';
+  state.ivaEnabled = t.ivaEnabled || false;
+  const sw = document.getElementById('ivaSwitch');
+  if (state.ivaEnabled) sw.classList.add('on'); else sw.classList.remove('on');
+  calculate();
+  goTab('calc');
+  setTimeout(() => document.getElementById('resultPanel').scrollIntoView({ behavior: 'smooth' }), 200);
+  showToast('⭐ Plantilla cargada');
+}
+
+function deleteTemplate(id) {
+  state.templates = state.templates.filter(t => t.id != id);
+  save(); renderTemplateList();
+  showToast('🗑 Plantilla eliminada');
+}
+
+function renderTemplateList() {
+  const el = document.getElementById('templateList');
+  if (!state.templates.length) {
+    el.innerHTML = '<div class="empty"><div class="icon">⭐</div><p>No hay plantillas guardadas.<br>Calculá un producto y presioná "Guardar como plantilla".</p></div>';
+    return;
+  }
+  el.innerHTML = state.templates.map(t => `
+    <div class="template-item">
+      <div>
+        <div class="template-name">${t.name}</div>
+        <div class="template-detail">$${fmtDec(t.priceRaw||0)} · ${t.weight||0}kg · +${t.margin}%</div>
+      </div>
+      <div class="template-actions">
+        <button class="btn btn-secondary btn-sm" onclick="loadTemplate(${t.id})">▶ Usar</button>
+        <button class="del-btn" onclick="deleteTemplate(${t.id})">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+//  COURIERS
+// ══════════════════════════════════════════════
+function renderCourierSelect() {
+  const sel = document.getElementById('courierSelect');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">-- Seleccionar Courier --</option>';
+  state.couriers.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = c.name + ' ($'+c.pricePKg+'/kg)';
+    sel.appendChild(opt);
+  });
+  if (prev) sel.value = prev;
+}
+
+function renderCourierList() {
+  const el = document.getElementById('courierList');
+  if (!el) return;
+  if (!state.couriers.length) {
+    el.innerHTML = '<div class="empty"><div class="icon">📦</div><p>No hay couriers configurados</p></div>';
+    return;
+  }
+  el.innerHTML = state.couriers.map(c => `
+    <div class="courier-item">
+      <div>
+        <div class="courier-name">${c.name}</div>
+        <div class="courier-detail">$${c.pricePKg}/kg · Cargo fijo: $${c.fixedFee} · ~${c.days} días</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <div class="courier-badge">$${c.pricePKg}/kg</div>
+        <button class="del-btn" onclick="deleteCourier(${c.id})">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function saveCourier() {
+  const name = document.getElementById('cn_name').value.trim();
+  const pkg  = parseFloat(document.getElementById('cn_pricePKg').value) || 0;
+  const fee  = parseFloat(document.getElementById('cn_fixedFee').value) || 0;
+  const days = parseInt(document.getElementById('cn_days').value) || 7;
+  if (!name || !pkg) { showToast('⚠️ Completá nombre y precio/kg'); return; }
+  state.couriers.push({ id: Date.now(), name, pricePKg: pkg, fixedFee: fee, days });
+  save(); renderCourierSelect(); renderCourierList();
+  closeModal('courierModal');
+  ['cn_name','cn_pricePKg','cn_fixedFee','cn_days'].forEach(id => document.getElementById(id).value = '');
+  showToast('✅ Courier guardado');
+}
+
+function deleteCourier(id) {
+  state.couriers = state.couriers.filter(c => c.id != id);
+  save(); renderCourierList(); renderCourierSelect();
+  showToast('🗑 Courier eliminado');
+}
+
+// ══════════════════════════════════════════════
+//  HISTORY
+// ══════════════════════════════════════════════
+function saveToHistory() {
+  if (!state.lastResult) return;
+  state.history.unshift({ ...state.lastResult, id: Date.now() });
+  if (state.history.length > 100) state.history.pop();
+  save(); showToast('💾 Guardado en historial');
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  const q  = (document.getElementById('historySearch')?.value || '').toLowerCase();
+  let items = state.history;
+  if (q) items = items.filter(h => h.productName.toLowerCase().includes(q));
+
+  if (!items.length) {
+    el.innerHTML = q
+      ? '<div class="empty"><div class="icon">🔍</div><p>Sin resultados para "'+q+'"</p></div>'
+      : '<div class="empty"><div class="icon">📋</div><p>No hay cálculos guardados aún.<br>Calculá y presioná "Guardar".</p></div>';
+    return;
+  }
+  el.innerHTML = items.map(h => `
+    <div class="history-item">
+      <button class="h-del" onclick="deleteHistory(${h.id})">✕</button>
+      <div class="h-name">${h.productName}</div>
+      <div class="h-price">Gs ${fmt(h.totalGs)}</div>
+      <div class="h-meta">$ ${fmtDec(h.totalUSD)} · ${h.courierName} · +${h.margin}% ganancia · ${h.date}</div>
+    </div>
+  `).join('');
+}
+
+function deleteHistory(id) {
+  state.history = state.history.filter(h => h.id != id);
+  save(); renderHistory();
+}
+
+// ══════════════════════════════════════════════
+//  SHARE — WhatsApp + Texto
+// ══════════════════════════════════════════════
+function buildShareText() {
+  if (!state.lastResult) return '';
+  const r = state.lastResult;
+  let text = `📱 *${r.productName}*\n`;
+  text += `💵 Costo: $${fmtDec(r.priceUSD)}\n`;
+  if (r.courierName !== 'Sin courier') text += `📦 Courier: ${r.courierName} ($${fmtDec(r.courierCost)})\n`;
+  if (r.taxRate > 0) text += `🏛 Aduana: ${r.taxRate}% ($${fmtDec(r.taxAmt)})\n`;
+  text += `📈 Ganancia: +${r.margin}%\n`;
+  text += `💰 *Precio final: Gs ${fmt(r.totalGs)}* ($${fmtDec(r.totalUSD)})\n`;
+  if (state.clientNote) text += `\n📝 ${state.clientNote}\n`;
+  text += `📅 ${r.date}\n_CalcVentas PY_`;
+  return text;
+}
+
+function shareWhatsApp() {
+  const text = buildShareText();
+  if (!text) return;
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+}
+
+function shareResult() {
+  const text = buildShareText();
+  if (!text) return;
+  if (navigator.share) {
+    navigator.share({ title: 'CalcVentas PY', text });
+  } else {
+    navigator.clipboard.writeText(text).then(() => showToast('📋 Copiado al portapapeles'));
+  }
+}
+
+// ══════════════════════════════════════════════
+//  NOTA CLIENTE
+// ══════════════════════════════════════════════
+function saveNote() {
+  state.clientNote = document.getElementById('clientNote').value.trim();
+  save(); closeModal('noteModal');
+  showToast('📝 Nota guardada');
+}
+
+// ══════════════════════════════════════════════
+//  MISC
+// ══════════════════════════════════════════════
+function toggleSwitch(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('on');
+  if (id === 'ivaSwitch') state.ivaEnabled = el.classList.contains('on');
+}
+
+function setMargin(v) {
+  document.getElementById('profitMargin').value = v;
+  calculate();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function fmt(n)    { return Math.round(n).toLocaleString('es-PY'); }
+function fmtDec(n) { return n.toLocaleString('es-PY', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+
+// ══════════════════════════════════════════════
+//  PWA
+// ══════════════════════════════════════════════
+let deferredPrompt = null;
+
+function initPWA() {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const dismissed = localStorage.getItem('pwa_dismissed');
+    if (!dismissed) document.getElementById('installBanner').classList.add('visible');
+  });
+}
+
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(c => {
+    if (c.outcome === 'accepted') showToast('✅ App instalada');
+    deferredPrompt = null;
+    document.getElementById('installBanner').classList.remove('visible');
+  });
+}
+
+function dismissInstall() {
+  document.getElementById('installBanner').classList.remove('visible');
+  localStorage.setItem('pwa_dismissed', '1');
+}
+
+// ══════════════════════════════════════════════
+//  START
+// ══════════════════════════════════════════════
+init();
+
+// Load saved note into modal
+document.getElementById('clientNote').value = state.clientNote || '';
+</script>
+</body>
+</html>
